@@ -1,0 +1,36 @@
+BugReplay AI | Windows quick start
+==================================
+Extract the ZIP first. Keep the project files together. There is no API key.
+
+FULL APP (recommended)
+1. Open the folder that contains start.py in Visual Studio Code.
+2. Terminal > New Terminal. Run:
+   py start.py
+   If "py" isn't found and Python 3 is installed, run: python start.py
+3. The local app opens in your default Windows browser. Otherwise open
+   the URL printed by the terminal. Leave the terminal open until finished.
+4. Play the included 15-second clip or click a timeline thumbnail.
+   At around 00:11 click Capture screenshot, then Download PNG.
+5. Click Analyze clip. Check the quantity, unit price and total. This is
+   local English OCR and a cart calculation, not a general-purpose AI model.
+   Use Report to export Markdown or JSON. Test > Original should fail;
+   Test > Fixed should pass on the example cart. Ctrl+C stops the server.
+
+TODAY'S SIMPLE LESSON (no install)
+Double-click dist/manual.html, click Choose File and select dist/cart.mp4.
+If MP4 is not supported, select dist/cart.webm. Click Play, pause at 00:11,
+then Capture screenshot. Rewind. The screenshot stays put until you clear
+it or take another shot. Try Download PNG. This practice page only covers
+local playback and capture; it is separate from the full app.
+
+OPTIONAL DATABASE
+The preview above needs no packages. For FastAPI + SQLite instead, stop
+the preview with Ctrl+C and run these commands from the project folder:
+
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe api.py
+
+You can also use py -3.12 in the first command. Open http://127.0.0.1:8000/
+and select Analyze clip > Save to SQLite. The database is local. Do not
+publish it or private recordings to GitHub. See README.md for the tests.

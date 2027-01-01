@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7fb"><title>BugReplay AI · Review studio</title>
+<meta name="description" content="Review a bug recording, extract on-screen evidence, and export a reproducible test. Local analysis in your browser.">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
+<body>
+<header><div class="wrap bar"><div class="brand"><img src="mark.svg" width="37" height="37" alt="">BugReplay <span>AI</span></div>
+<div class="actions"><button class="plain" id="help" aria-label="How it works" data-i="help"><span class="wide">How it works</span></button>
+<button id="open" class="outline" data-i="upload">Open video</button></div></div></header>
+<main class="wrap">
+<section class="top"><div class="heading">
+<div class="supertitle"><span data-i="video">Replay studio</span><b id="tag">Sample</b></div>
+<h1 id="headline">Cart quantity</h1>
+</div><button class="primary" data-i="scan" id="analyze">Analyze clip</button></section>
+<div class="workspace">
+<div class="left">
+<div id="player">
+<div class="stage"><video id="movie" preload="auto" poster="poster.jpg" playsinline muted aria-label="Recording preview"></video><button class="cover" aria-label="Play recording" data-i="play"></button></div>
+<div class="controls"><div class="seekbox"><input aria-label="Seek recording" type="range" id="seek" value="0" min="0" max="15" step="0.01"></div>
+<div class="row" id="transport">
+<button data-i="play" id="play" aria-label="Play" title="Play or pause"></button><button id="replay" data-i="reset" aria-label="Restart" title="Restart clip"></button>
+<div class="clock"><span id="elapsed">00:00</span> <span class="dim">/</span> <span id="length">00:15</span></div><div class="flex"></div>
+<button id="sound" data-i="mute" aria-label="Toggle sound" hidden></button>
+<button id="rate" title="Playback speed">1×</button><button id="expand" aria-label="Full screen" data-i="expand"></button>
+</div></div></div>
+<div class="row capturebar">
+  <button id="capture" class="outline" data-i="frames">Capture screenshot</button>
+  <span>Save the current frame as a PNG</span>
+</div>
+<div class="card timeline">
+<div class="row"><h2 data-i="frames">Timeline</h2><span id="framecount"></span></div>
+<div id="frames"></div><div class="meta"><span id="fileName">cart.mp4</span><span id="resolution"></span><div class="flex"></div><button class="textbtn" id="restore" hidden>Load sample</button><a class="textbtn" id="download" href="cart.mp4" download="BugReplay-Sample.mp4" data-i="save">Sample</a></div>
+</div>
+</div>
+<div class="card right" id="right"><nav aria-label="Review panels">
+<button data-tab="notes" data-i="notes" aria-pressed="true">Notes</button><button data-tab="report" data-i="file" aria-pressed="false">Report</button><button data-tab="test" data-i="code" aria-pressed="false">Test</button></nav>
+<div id="notice" role="status" hidden></div>
+<div id="notes" class="panel">
+<h2>Your observations</h2><p class="intro">Watch the clip, then compare your notes with the analysis.</p>
+<label for="steps">Steps to reproduce</label>
+<textarea id="steps" rows="2" maxlength="2000" placeholder="What did you do, in order?"></textarea>
+<label for="expected"><i class="expected" data-i="check"></i>Expected result</label>
+<textarea id="expected" rows="2" maxlength="1500" placeholder="What should have happened?"></textarea>
+<label for="actual"><i class="actual" data-i="flag"></i>Actual result</label>
+<textarea id="actual" rows="2" maxlength="1500" placeholder="What happened instead?"></textarea>
+<div class="row notebottom"><button data-i="time" class="textbtn" id="addTime">Add timestamp</button><div class="flex"></div><button id="next" class="soft">Analyze clip</button></div>
+</div>
+<div id="report" class="panel" hidden></div>
+<div id="test" class="panel" hidden></div>
+</div>
+</div>
+<footer class="row"><div data-i="lock">Videos stay on this device.</div><div class="flex"></div><button class="plain small" data-i="braces" id="source">Developer kit</button></footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><div class="flex"></div><button data-i="close" class="plain" id="close" aria-label="Close"></button></div><div id="body"></div></dialog>
+<input id="filePicker" type="file" accept="video/*,.mp4,.webm,.mov" hidden>
+</body></html>

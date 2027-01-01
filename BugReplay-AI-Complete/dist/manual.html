@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BugReplay AI | Local player</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { color: #191932; background: #f5f5fb; margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 870px; margin: auto; padding: 26px 18px 60px; }
+    h1, h2, p { margin: 0 0 12px; }
+    h1 { font-size: 30px; letter-spacing: -1px; }
+    h1 span { color: #5c3cd9; }
+    h2 { font-size: 18px; }
+    section { border: 1px solid #dddde9; background: white; border-radius: 16px; padding: 20px; margin-top: 16px; }
+    video, canvas { display: block; width: 100%; border-radius: 10px; background: #161624; }
+    video { aspect-ratio: 16/9; }
+    button, a { display: inline-block; padding: 10px 15px; border: 0; border-radius: 9px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; color: white; background: #5638ca; }
+    button:disabled { opacity: .55; cursor: default; }
+    .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 14px; }
+    input { max-width: 100%; margin: 0 0 14px; font: inherit; }
+    #status { font-size: 14px; color: #464660; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>BugReplay <span>AI</span></h1>
+    <p>Choose <strong>cart.mp4</strong> from this folder. Play it and capture the cart at 00:11.</p>
+    <section>
+      <input id="clip" type="file" accept="video/*" aria-label="Choose a video">
+      <video id="player" controls playsinline preload="auto"></video>
+      <div class="row">
+        <button id="capture" type="button">Capture screenshot</button>
+        <span id="status" role="status">Your video stays on this device.</span>
+      </div>
+    </section>
+    <section id="result" hidden>
+      <h2 id="caption">Captured frame</h2>
+      <canvas id="snapshot"></canvas>
+      <div class="row">
+        <a id="save" download="screenshot.png">Download PNG</a>
+        <button id="clear" type="button">Clear</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    const clip = document.getElementById('clip');
+    const player = document.getElementById('player');
+    const capture = document.getElementById('capture');
+    const canvas = document.getElementById('snapshot');
+    const result = document.getElementById('result');
+    const statusLine = document.getElementById('status');
+    const save = document.getElementById('save');
+    let videoURL = '';
+
+    function clearShot() {
+      result.hidden = true;
+      canvas.width = canvas.height = 0;
+      save.removeAttribute('href');
+      statusLine.textContent = 'Your video stays on this device.';
+    }
+    document.getElementById('clear').onclick = clearShot;
+
+    // Step 1: show the selected file locally, without uploading it.
+    clip.onchange = () => {
+      const file = clip.files[0];
+      if (!file) return;
+      clearShot();
+      if (videoURL) URL.revokeObjectURL(videoURL);
+      videoURL = URL.createObjectURL(file);
+      player.src = videoURL;
+    };
+    player.onerror = () => {
+      statusLine.textContent = 'Try cart.webm from this folder, or another playable video.';
+    };
+
+    // Step 2: copy the current frame at the original video resolution.
+    capture.onclick = () => {
+      if (player.error || player.readyState < 2 || player.seeking) {
+        statusLine.textContent = 'Load a video and wait for the frame to appear.';
+        return;
+      }
+      player.pause();
+      const second = player.currentTime.toFixed(2);
+      canvas.width = player.videoWidth;
+      canvas.height = player.videoHeight;
+      canvas.getContext('2d').drawImage(player, 0, 0);
+      result.hidden = false;
+      document.getElementById('caption').textContent = 'Captured at ' + second + ' seconds';
+      statusLine.textContent = 'Frame captured. See below.';
+      save.download = 'BugReplay-' + second + 's.png';
+      try {
+        save.href = canvas.toDataURL('image/png');
+        save.hidden = false;
+      } catch {
+        // If image export is blocked, allow the user to load the file again.
+        save.hidden = true;
+        statusLine.textContent = 'To save a PNG, use Choose File to load the sample, then capture again.';
+      }
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+  </script>
+</body>
+</html>
+
